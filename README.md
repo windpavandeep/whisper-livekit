@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LiveKit Realtime Transcription
 
-## Getting Started
+Next.js app that joins a LiveKit audio room and shares live speech-to-text with all participants using the browser Web Speech API.
 
-First, run the development server:
+## Features
+
+- **LiveKit** — WebRTC room connection with audio
+- **Browser Speech API** — Real-time transcription via `SpeechRecognition` (Chrome / Edge)
+- **Shared transcripts** — Partial and final transcripts are broadcast to all room participants via LiveKit data channel
+
+## Setup
+
+1. Copy environment variables:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Fill in your LiveKit credentials in `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+LIVEKIT_API_KEY=your_key
+LIVEKIT_API_SECRET=your_secret
+LIVEKIT_URL=wss://your-livekit-server
+NEXT_PUBLIC_LIVEKIT_URL=wss://your-livekit-server
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. Install and run:
 
-## Learn More
+```bash
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+4. Open [http://localhost:3000](http://localhost:3000), join a room, and allow microphone access.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How it works
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Each participant runs browser speech recognition on their microphone. Transcripts are sent to everyone in the room over LiveKit's data channel. All participants see a unified live feed of who said what.
 
-## Deploy on Vercel
+```
+User A mic → Web Speech API → LiveKit data channel → User B UI
+User B mic → Web Speech API → LiveKit data channel → User A UI
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Browser support
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Speech recognition works best in **Chrome** and **Edge**. Safari has limited support. Firefox does not support the Web Speech API for recognition.
+
+## Project structure
+
+```
+app/api/token/route.ts   # LiveKit access token
+hooks/
+  useBrowserSpeechRecognition.ts
+  useSharedTranscription.ts
+components/
+  RoomView.tsx
+  TranscriptionPanel.tsx
+```
